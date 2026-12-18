@@ -29,8 +29,11 @@ BHXH_SUPPORT_RATE đặt tỷ lệ hỗ trợ quốc gia theo nhóm; LOCAL_LAOCA
 
 TÍNH NĂNG
 - Tính BHXH/BHYT, so sánh 2 kịch bản mức thu nhập trong phần lương hưu.
+- Phần ước tính tự đóng 15 năm trừ hỗ trợ theo nhóm trong tối đa 120 tháng đầu; các tháng tiếp theo không trừ hỗ trợ. Mặc định phần lương hưu chọn nhóm bình thường; có thể chọn nhóm khác và điều kiện Lào Cai tại khu vực so sánh.
 - “In / lưu PDF” mở hộp thoại in của trình duyệt; người dùng chọn Save as PDF để lưu.
 - “Tải kết quả CSV” xuất các kết quả mô phỏng và hai kịch bản để mở trong Excel/Sheets.
+
+Ví dụ kiểm tra: thu nhập 2.200.000 đồng/tháng, mức gốc 22% = 484.000 đồng/tháng; nhóm bình thường được giả định hỗ trợ 20% mức gốc = 96.800 đồng/tháng trong tối đa 120 tháng. Tự đóng 10 năm đầu: 387.200 × 120 = 46.464.000 đồng; 5 năm sau không trừ hỗ trợ: 484.000 × 60 = 29.040.000 đồng; tổng tự đóng 15 năm = 75.504.000 đồng. Đây là phép tính minh họa theo cấu hình của công cụ.
 
 LƯU Ý VỀ PHÁP LÝ VÀ MÔ HÌNH
 Ngày ghi nhận phiên bản trong giao diện là 18/12/2026, không đồng nghĩa với ngày xác minh hiệu lực pháp luật. Các công thức và tỷ lệ được cấu hình theo yêu cầu và logic có sẵn của dự án; kết quả chỉ để tham khảo, không phải tư vấn hoặc xác nhận quyền lợi chính thức. Cần kiểm tra các văn bản, mức lương và điều kiện đang có hiệu lực với cơ quan BHXH/BHYT.

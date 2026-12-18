@@ -71,6 +71,16 @@
             border-radius: 20px;
             font-weight: 500;
         }
+        .header .subscribe-link {
+            font-size: 11px;
+            color: #b91c1c;
+            background: #fff1f1;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .header .subscribe-link:hover { background: #ffe2e2; }
 
         /* ===== TABS ===== */
         .tabs {
@@ -685,27 +695,6 @@
 </head>
 <body>
 
-    <!-- ===== OVERLAY ĐĂNG KÝ KÊNH ===== -->
-    <div id="overlay">
-        <div class="overlay-box" id="overlayBox">
-            <div class="icon" id="iconDisplay">📺</div>
-            <h2 id="titleDisplay">Đăng ký kênh YouTube</h2>
-            <p id="descDisplay">
-                Để sử dụng công cụ tính BHXH, vui lòng <strong>đăng ký kênh</strong> của chúng tôi trên YouTube.
-                Một cú click nhỏ giúp chúng tôi có thêm động lực phát triển!
-            </p>
-            <a href="https://youtube.com/@bhxhbhytlc?si=Vjx489aXM1n0beZ0" target="_blank" class="btn-youtube" id="subscribeBtn">▶  Đăng ký kênh</a>
-            <div class="sub-text" id="subText">
-                ⏳ Sau khi đăng ký, trang sẽ <strong>tự động tải lại sau 5 giây</strong> để bạn sử dụng công cụ.
-            </div>
-            <div class="waiting" id="waitingDisplay">
-                <span class="spinner"></span>
-                Đang chờ bạn đăng ký... Trang sẽ tự động tải lại sau 5 giây.
-            </div>
-            <button class="skip-btn" id="skipBtn">Bỏ qua (dùng thử)</button>
-        </div>
-    </div>
-
     <!-- ===== APP ===== -->
     <div class="app">
 
@@ -714,6 +703,7 @@
             <h1><span>📊</span> BHXH Tool</h1>
             <span class="ver">v2.2</span>
             <span class="zalo">📱 Zalo 0976974026</span>
+            <a class="subscribe-link" href="https://youtube.com/@bhxhbhytlc?si=Vjx489aXM1n0beZ0" target="_blank" rel="noopener noreferrer">▶ Đăng ký YouTube (tùy chọn)</a>
         </div>
 
         <!-- ===== TABS ===== -->
@@ -798,12 +788,19 @@
                     </div>
                 </div>
                 <div class="result-extra" id="pensionComparison">
-                    Tổng đóng BHXH tự nguyện 15 năm (ước tính): <strong id="pensionPaid15">0 VNĐ</strong><br>
+                    <div class="scenario-grid" style="margin-bottom:10px;">
+                        <div><label for="pensionSupportSubject">Đối tượng tính hỗ trợ trong 10 năm đầu</label>
+                            <select id="pensionSupportSubject"><option value="normal" selected>Bình thường</option><option value="ethnic">Dân tộc thiểu số</option><option value="nearpoor">Cận nghèo</option><option value="poor">Nghèo</option></select>
+                        </div>
+                        <div><label><input type="checkbox" id="pensionLaocai" style="width:auto;"> Có hộ khẩu tại Lào Cai (đủ điều kiện mới cộng thêm)</label></div>
+                    </div>
+                    Tổng tự đóng BHXH 15 năm (hỗ trợ tối đa 10 năm đầu): <strong id="pensionPaid15">0 VNĐ</strong><br>
+                    Tổng hỗ trợ được trừ (tối đa 120 tháng): <strong id="pensionSupport15">0 VNĐ</strong><br>
                     Lương hưu dự kiến 10 năm: <strong id="pensionReceived10">0 VNĐ</strong><br>
                     BHYT 10 năm nghỉ hưu (ước tính): <strong id="pensionHealth10">0 VNĐ</strong><br>
                     Tổng lương hưu 10 năm + phí BHYT 10 năm: <strong id="pensionPlusHealth10">0 VNĐ</strong><br>
                     Tổng chi phí (đóng 15 năm + BHYT 10 năm): <strong id="pensionCostTotal">0 VNĐ</strong><br>
-                    Chênh lệch (lương hưu 10 năm − tổng chi phí): <strong id="pensionNet10">0 VNĐ</strong>
+                    Chênh lệch (lương hưu 10 năm − tự đóng BHXH − BHYT): <strong id="pensionNet10">0 VNĐ</strong>
                 </div>
                 <div class="scenario-box" id="pensionScenario">
                     <h3>So sánh hai kịch bản thu nhập</h3>
@@ -812,7 +809,7 @@
                         <div><label for="scenarioIncomeB">Kịch bản B — thu nhập BHXH/tháng</label><input type="number" id="scenarioIncomeB" value="3000000" min="2200000" step="100000"></div>
                     </div>
                     <div class="scenario-results" id="scenarioResults"></div>
-                    <div class="formula-note">Mô phỏng giữ nguyên số năm, năm sinh và giới tính đang chọn; giả định cùng một mức thu nhập xuyên suốt thời gian đóng. Đây là phép so sánh minh họa, không dự báo điều chỉnh lương, lạm phát hay thay đổi pháp luật.</div>
+                    <div class="formula-note">Mô phỏng giữ nguyên số năm, năm sinh và giới tính đang chọn; giả định cùng một mức thu nhập xuyên suốt thời gian đóng. Tổng tự đóng = thu nhập × 22% × tổng tháng − hỗ trợ theo nhóm cho tối đa 120 tháng đầu. Sau 120 tháng, công cụ không trừ hỗ trợ. Đây là so sánh minh họa, không dự báo điều chỉnh lương, lạm phát hay thay đổi pháp luật.</div>
                 </div>
                 <div style="margin-top:12px;">
                     <button class="toggle-btn" id="toggleDetailBtn">

@@ -43,6 +43,12 @@ function supportPerMonth(subject, laocaiEligible) {
         ? Math.round(CONFIG.minVoluntaryIncome * 0.22 * LOCAL_LAOCAI_EXTRA_RATE) : 0;
     return national + local;
 }
+function contributionOverMonths(income, months, subject, laocaiEligible) {
+    const gross = income * 0.22 * months;
+    const eligibleSupportMonths = Math.min(months, 120);
+    const support = supportPerMonth(subject, laocaiEligible) * eligibleSupportMonths;
+    return { gross, support, net: gross - support, supportedMonths: eligibleSupportMonths };
+}
 function money(value) { return Math.round(value).toLocaleString('vi-VN'); }
 function contributionIncome(id) {
     const entered = parseFloat(document.getElementById(id).value) || CONFIG.minVoluntaryIncome;
@@ -76,58 +82,7 @@ document.getElementById('toggleDetailBtn').addEventListener('click', function() 
     arrow.classList.toggle('open');
 });
 
-// ============================================================
-// OVERLAY ĐĂNG KÝ KÊNH (ĐÃ SỬA LẠI ĐỂ ĐẢM BẢO CHẠY)
-// ============================================================
-(function() {
-    // Lấy các phần tử
-    const overlay = document.getElementById('overlay');
-    const subscribeBtn = document.getElementById('subscribeBtn');
-    const skipBtn = document.getElementById('skipBtn');
-    const waitingDisplay = document.getElementById('waitingDisplay');
-    const subText = document.getElementById('subText');
-    const icon = document.querySelector('.overlay-box .icon');
-    const title = document.querySelector('.overlay-box h2');
-    const desc = document.querySelector('.overlay-box p');
-    const btnYoutube = document.querySelector('.btn-youtube');
-
-    // Kiểm tra nếu đã đăng ký trước đó
-    if (localStorage.getItem('bhxh_subscribed') === 'true') {
-        overlay.classList.add('hidden');
-    }
-
-    // Xử lý nút "Đăng ký kênh"
-    if (subscribeBtn) {
-        subscribeBtn.addEventListener('click', function(e) {
-            // Lưu trạng thái
-            localStorage.setItem('bhxh_subscribed', 'true');
-            // Ẩn các thành phần không cần thiết, hiển thị chờ
-            if (icon) icon.style.display = 'none';
-            if (title) title.textContent = '⏳ Đang chờ bạn đăng ký';
-            if (desc) desc.textContent = 'Vui lòng hoàn tất đăng ký kênh YouTube của chúng tôi.';
-            if (btnYoutube) btnYoutube.style.display = 'none';
-            if (subText) subText.style.display = 'none';
-            if (waitingDisplay) waitingDisplay.style.display = 'block';
-            // Sau 5 giây reload
-            setTimeout(function() {
-                window.location.reload();
-            }, 5000);
-        });
-    }
-
-    // Xử lý nút "Bỏ qua (dùng thử)"
-    if (skipBtn) {
-        skipBtn.addEventListener('click', function() {
-            localStorage.setItem('bhxh_subscribed', 'true');
-            overlay.classList.add('hidden');
-        });
-    }
-
-    // Debug: log ra để kiểm tra
-    console.log('Overlay initialized. Subscribe button:', subscribeBtn, 'Skip button:', skipBtn);
-})();
-
-function estimatePension(income, gender, birthYear, yearsInput) {
+function estimatePension(income, gender, birthYear, yearsInput, subject, laocaiEligible) {
     const retireAge = gender === 'male' ? 62 : 60;
     const maxActualYears = Math.max(0, birthYear + retireAge - 2026);
     const actualYears = Math.min(yearsInput, maxActualYears);
@@ -152,7 +107,8 @@ function estimatePension(income, gender, birthYear, yearsInput) {
     else if (fullYears >= 15) rate = 45 + (fullYears - 15) * 2;
     rate = Math.min(75, Math.max(0, rate));
     const monthly = totalMonths ? (totalAdj / totalMonths) * rate / 100 : 0;
-    return { monthly, years: fullYears, rate, contribution: income * 0.22 * yearsInput * 12, pension10: monthly * 120 };
+    const payment = contributionOverMonths(income, yearsInput * 12, subject, laocaiEligible);
+    return { monthly, years: fullYears, rate, contribution: payment.net, grossContribution: payment.gross, support: payment.support, pension10: monthly * 120 };
 }
 
 function calcPensionScenarios() {
@@ -161,11 +117,13 @@ function calcPensionScenarios() {
     const gender = document.getElementById('gender').value;
     const birthYear = parseInt(document.getElementById('birthYear').value, 10) || 1988;
     const years = Math.max(15, parseInt(document.getElementById('yearsInput').value, 10) || 15);
-    const results = [estimatePension(a, gender, birthYear, years), estimatePension(b, gender, birthYear, years)];
+    const subject = document.getElementById('pensionSupportSubject').value;
+    const laocai = document.getElementById('pensionLaocai').checked;
+    const results = [estimatePension(a, gender, birthYear, years, subject, laocai), estimatePension(b, gender, birthYear, years, subject, laocai)];
     const labels = ['A', 'B'];
     const health10 = CONFIG.baseSalary * 0.045 * 120;
-    const rows = results.map((r, i) => `<tr><td>Kịch bản ${labels[i]}</td><td>${money(i === 0 ? a : b)}</td><td>${money(r.contribution)}</td><td>${r.rate}%</td><td>${money(r.monthly)}</td><td>${money(r.pension10)}</td><td>${money(r.pension10 - r.contribution - health10)}</td></tr>`).join('');
-    document.getElementById('scenarioResults').innerHTML = `<table><thead><tr><th>Kịch bản</th><th>Thu nhập/tháng</th><th>Đóng BHXH ${years} năm</th><th>Tỷ lệ mô phỏng</th><th>Hưu/tháng</th><th>Hưu 10 năm</th><th>Chênh lệch*</th></tr></thead><tbody>${rows}</tbody></table><div class="effective-note">*Chênh lệch = lương hưu mô phỏng 10 năm − tổng đóng BHXH theo thu nhập kịch bản − BHYT 10 năm (theo mức lương cơ sở cấu hình hiện tại).</div>`;
+    const rows = results.map((r, i) => `<tr><td>Kịch bản ${labels[i]}</td><td>${money(i === 0 ? a : b)}</td><td>${money(r.support)}</td><td>${money(r.contribution)}</td><td>${r.rate}%</td><td>${money(r.monthly)}</td><td>${money(r.pension10)}</td><td>${money(r.pension10 - r.contribution - health10)}</td></tr>`).join('');
+    document.getElementById('scenarioResults').innerHTML = `<table><thead><tr><th>Kịch bản</th><th>Thu nhập/tháng</th><th>Hỗ trợ 10 năm đầu</th><th>Tự đóng BHXH ${years} năm</th><th>Tỷ lệ mô phỏng</th><th>Hưu/tháng</th><th>Hưu 10 năm</th><th>Chênh lệch*</th></tr></thead><tbody>${rows}</tbody></table><div class="effective-note">*Chênh lệch = lương hưu mô phỏng 10 năm − tiền tự đóng BHXH (đã trừ hỗ trợ tối đa 120 tháng) − BHYT 10 năm. Giả định nhóm ${SUBJECT_NAME[subject]}${laocai ? ' có hộ khẩu Lào Cai' : ''}; hỗ trợ tính trong 10 năm đầu, sau đó không trừ hỗ trợ.</div>`;
 }
 
 // ============================================================
@@ -259,11 +217,15 @@ function calcPension() {
     }
     rate = Math.min(75, Math.max(0, rate));
     const pension = (rate / 100) * avg;
-    const contribution15 = salary * 0.22 * 12 * 15;
+    const pensionSubject = document.getElementById('pensionSupportSubject').value;
+    const pensionLaocai = document.getElementById('pensionLaocai').checked;
+    const payment15 = contributionOverMonths(salary, 15 * 12, pensionSubject, pensionLaocai);
+    const contribution15 = payment15.net;
     const pension10 = pension * 120;
     const health10 = CONFIG.baseSalary * 0.045 * 12 * 10;
     const totalCost = contribution15 + health10;
     document.getElementById('pensionPaid15').textContent = money(contribution15) + ' VNĐ';
+    document.getElementById('pensionSupport15').textContent = money(payment15.support) + ' VNĐ';
     document.getElementById('pensionReceived10').textContent = money(pension10) + ' VNĐ';
     document.getElementById('pensionHealth10').textContent = money(health10) + ' VNĐ';
     document.getElementById('pensionPlusHealth10').textContent = money(pension10 + health10) + ' VNĐ';
@@ -555,8 +517,12 @@ function exportResultsCsv() {
         ['BHXH Tool — kết quả mô phỏng'], ['Ngày cấu hình', CALCULATION_AS_OF],
         ['Lương cơ sở', CONFIG.baseSalary], ['Mức tối thiểu BHXH tự nguyện', CONFIG.minVoluntaryIncome],
         ['Thu nhập mô phỏng lương hưu/tháng', contributionIncome('salary1')],
+        ['Nhóm dùng tính hỗ trợ lương hưu', SUBJECT_NAME[document.getElementById('pensionSupportSubject').value]],
+        ['Điều kiện hộ khẩu Lào Cai được chọn', document.getElementById('pensionLaocai').checked ? 'Có' : 'Không'],
+        ['Tổng BHXH gốc 15 năm trước hỗ trợ', money(contributionIncome('salary1') * 0.22 * 180) + ' VNĐ'],
+        ['Hỗ trợ BHXH được trừ trong 15 năm', document.getElementById('pensionSupport15').innerText],
         ['Lương hưu dự kiến/tháng', document.getElementById('pension1').innerText],
-        ['Đóng BHXH 15 năm', document.getElementById('pensionPaid15').innerText],
+        ['Tự đóng BHXH 15 năm sau hỗ trợ', document.getElementById('pensionPaid15').innerText],
         ['Hưu dự kiến 10 năm', document.getElementById('pensionReceived10').innerText],
         ['BHYT 10 năm', document.getElementById('pensionHealth10').innerText],
         ['Tổng hưu 10 năm + BHYT', document.getElementById('pensionPlusHealth10').innerText],
@@ -567,13 +533,17 @@ function exportResultsCsv() {
         ['Tử tuất tổng quyền lợi mô phỏng', document.getElementById('tuatTotal').innerText],
         ['BHYT hộ gia đình', document.getElementById('bhytTotal').innerText],
         ['Kịch bản A — thu nhập/tháng', contributionIncome('scenarioIncomeA')],
-        ['Kịch bản A — lương hưu/tháng', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(5)')?.innerText || ''],
-        ['Kịch bản A — lương hưu 10 năm', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(6)')?.innerText || ''],
-        ['Kịch bản A — chênh lệch mô phỏng', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(7)')?.innerText || ''],
+        ['Kịch bản A — hỗ trợ trong 10 năm đầu', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(3)')?.innerText || ''],
+        ['Kịch bản A — tự đóng BHXH', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(4)')?.innerText || ''],
+        ['Kịch bản A — lương hưu/tháng', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(6)')?.innerText || ''],
+        ['Kịch bản A — lương hưu 10 năm', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(7)')?.innerText || ''],
+        ['Kịch bản A — chênh lệch mô phỏng', document.querySelector('#scenarioResults tbody tr:nth-child(1) td:nth-child(8)')?.innerText || ''],
         ['Kịch bản B — thu nhập/tháng', contributionIncome('scenarioIncomeB')],
-        ['Kịch bản B — lương hưu/tháng', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(5)')?.innerText || ''],
-        ['Kịch bản B — lương hưu 10 năm', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(6)')?.innerText || ''],
-        ['Kịch bản B — chênh lệch mô phỏng', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(7)')?.innerText || ''],
+        ['Kịch bản B — hỗ trợ trong 10 năm đầu', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(3)')?.innerText || ''],
+        ['Kịch bản B — tự đóng BHXH', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(4)')?.innerText || ''],
+        ['Kịch bản B — lương hưu/tháng', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(6)')?.innerText || ''],
+        ['Kịch bản B — lương hưu 10 năm', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(7)')?.innerText || ''],
+        ['Kịch bản B — chênh lệch mô phỏng', document.querySelector('#scenarioResults tbody tr:nth-child(2) td:nth-child(8)')?.innerText || ''],
         ['Ghi chú', 'Kết quả mô phỏng, cần kiểm tra quy định và hồ sơ thực tế']
     ];
     const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value ?? '').replaceAll('"','""') + '"').join(',')).join('\r\n');
@@ -677,41 +647,5 @@ window.addEventListener('DOMContentLoaded', function() {
     calcPensionScenarios();
 });
 
-// ============================================================
-// OVERLAY ĐĂNG KÝ KÊNH (PHẦN CUỐI ĐỂ ĐẢM BẢO)
-// ============================================================
-(function() {
-    const overlay = document.getElementById('overlay');
-    const btn = document.getElementById('subscribeBtn');
-    const skipBtn = document.getElementById('skipBtn');
-    const icon = document.getElementById('iconDisplay');
-    const title = document.getElementById('titleDisplay');
-    const desc = document.getElementById('descDisplay');
-    const subText = document.getElementById('subText');
-    const waiting = document.getElementById('waitingDisplay');
-
-    if (localStorage.getItem('bhxh_subscribed') === 'true') {
-        overlay.classList.add('hidden');
-    }
-
-    btn.addEventListener('click', function(e) {
-        localStorage.setItem('bhxh_subscribed', 'true');
-        icon.style.display = 'none';
-        title.textContent = '⏳ Đang chờ bạn đăng ký';
-        desc.textContent = 'Vui lòng hoàn tất đăng ký kênh YouTube của chúng tôi.';
-        btn.style.display = 'none';
-        subText.style.display = 'none';
-        waiting.style.display = 'block';
-        setTimeout(function() {
-            window.location.reload();
-        }, 5000);
-    });
-
-    skipBtn.addEventListener('click', function() {
-        localStorage.setItem('bhxh_subscribed', 'true');
-        overlay.classList.add('hidden');
-    });
-
 // GoatCounter: yêu cầu chỉ được gửi nếu đã cấu hình site code.
 initGoatCounter();
-})();
