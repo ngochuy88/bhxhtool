@@ -714,4 +714,6 @@ window.addEventListener('DOMContentLoaded', function() {
 
 // GoatCounter: yêu cầu chỉ được gửi nếu đã cấu hình site code.
 initGoatCounter();
+    <script data-goatcounter="https://ngochuy88.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 })();
