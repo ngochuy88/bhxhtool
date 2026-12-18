@@ -18,7 +18,7 @@ const FIRST_YEAR = 1980;
 // Cấu hình chính: sửa tại đây khi cần; các ô cấu hình trên giao diện chỉ đọc.
 const CONFIG = { baseSalary: 2530000, ruralPovertyLine: 2200000, minVoluntaryIncome: 2200000, interestMonthly: 0.0031,
     // Add your GoatCounter site code (e.g. 'yourname') after creating a site. Leave empty until configured.
-    goatCounterSiteCode: '' };
+    goatCounterSiteCode: 'bhxhtool' };
 const CALCULATION_AS_OF = '2026-12-18';
 const BHXH_SUPPORT_RATE = { normal: 0.20, ethnic: 0.30, nearpoor: 0.40, poor: 0.50 };
 const LOCAL_LAOCAI_EXTRA_RATE = 0.10;
